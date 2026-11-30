@@ -8,17 +8,17 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-@Getter 
-@Setter 
-@AllArgsConstructor 
+@Getter
+@Setter
+@AllArgsConstructor
 @NoArgsConstructor
-@SuperBuilder 
-public class CalendarioDirDto {
+@SuperBuilder
+public class CalendarioDto {
+    private Long id;
     private String titulo;
     private String descripcion;
     private LocalDateTime fechaInicio;
     private LocalDateTime fechaFin;
     private String tipo;
+    private String nombreDirectivo;
 }
-
-
