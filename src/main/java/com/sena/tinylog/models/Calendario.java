@@ -1,12 +1,17 @@
-package com.sena.tinylog.models.usuarios;
+package com.sena.tinylog.models;
 
 import java.time.LocalDateTime;
 
+import com.sena.tinylog.models.usuarios.Directivo;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -41,4 +46,8 @@ public class Calendario {
 
     @Column(length = 40)
     private String tipo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "directivo_id") 
+    private Directivo directivo;
 }
