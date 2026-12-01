@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
 import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.models.usuarios.Asistencia;
+import com.sena.tinylog.models.usuarios.EstadoAsistencia;
 import com.sena.tinylog.repositoryes.AsistenciaRepository;
 import com.sena.tinylog.services.AsistenciaService;
 
@@ -31,7 +32,11 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         asistencia.setEstudianteNombre(request.estudianteNombre());
         asistencia.setDocenteId(request.docenteId());
         asistencia.setFecha(request.fecha());
+
         asistencia.setEstadoEstudiante(request.estadoEstudiante().trim().toUpperCase());
+
+        asistencia.setEstado(request.estado());
+
         asistencia.setObservacion(request.observacion());
 
         return asistenciaRepository.save(asistencia);
@@ -53,12 +58,23 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         List<Asistencia> registros = asistenciaRepository
                 .findByFechaBetweenOrderByFechaAscEstudianteNombreAsc(fechaInicio, fechaFin);
 
+
         long presentes = asistenciaRepository.countByFechaBetweenAndEstadoEstudiante(
                 fechaInicio, fechaFin, "PRESENTE");
         long ausentes = asistenciaRepository.countByFechaBetweenAndEstadoEstudiante(
                 fechaInicio, fechaFin, "AUSENTE");
         long tardanzas = asistenciaRepository.countByFechaBetweenAndEstadoEstudiante(
                 fechaInicio, fechaFin, "TARDANZA");
+
+        long presentes = asistenciaRepository.countByFechaBetweenAndEstado(
+                fechaInicio, fechaFin, EstadoAsistencia.PRESENTE);
+        long ausentes = asistenciaRepository.countByFechaBetweenAndEstado(
+                fechaInicio, fechaFin, EstadoAsistencia.AUSENTE);
+        long tardanzas = asistenciaRepository.countByFechaBetweenAndEstado(
+                fechaInicio, fechaFin, EstadoAsistencia.TARDANZA);
+        long justificados = asistenciaRepository.countByFechaBetweenAndEstado(
+                fechaInicio, fechaFin, EstadoAsistencia.JUSTIFICADO);
+
 
         return new ReporteAsistenciaDto(
                 fechaInicio,
@@ -67,6 +83,7 @@ public class AsistenciaServiceImpl implements AsistenciaService {
                 presentes,
                 ausentes,
                 tardanzas,
+                justificados,
                 registros
         );
     }

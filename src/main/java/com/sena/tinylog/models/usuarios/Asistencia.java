@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -43,8 +45,12 @@ public class Asistencia {
     @Column(nullable = false)
     private LocalDate fecha;
 
+
     @Column(nullable = false, length = 20)
     private String estadoEstudiante;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoAsistencia estado;
 
     @Column(length = 255)
     private String observacion;
