@@ -11,7 +11,7 @@ import com.sena.tinylog.models.usuarios.EstadoAsistencia;
 
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
-    List<Asistencia> findByFechaOrderByEstudianteNombreAsc(LocalDate fecha);
+        List<Asistencia> findByFechaOrderByEstudianteNombreAsc(LocalDate fecha);
 
     List<Asistencia> findByFechaBetweenOrderByFechaAscEstudianteNombreAsc(
             LocalDate fechaInicio,
