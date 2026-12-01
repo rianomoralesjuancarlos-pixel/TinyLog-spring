@@ -45,6 +45,9 @@ public class Asistencia {
     @Column(nullable = false)
     private LocalDate fecha;
 
+
+    @Column(nullable = false, length = 20)
+    private String estadoEstudiante;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoAsistencia estado;

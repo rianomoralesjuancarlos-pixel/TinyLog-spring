@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.models.usuarios.EstadoAsistencia;
 
+
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
     List<Asistencia> findByFechaOrderByEstudianteNombreAsc(LocalDate fecha);
@@ -19,6 +20,12 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
     );
 
     Optional<Asistencia> findByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
+
+
+    long countByFechaBetweenAndEstadoEstudiante(
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            String estadoEstudiante
 
     long countByFechaBetweenAndEstado(
             LocalDate fechaInicio,
