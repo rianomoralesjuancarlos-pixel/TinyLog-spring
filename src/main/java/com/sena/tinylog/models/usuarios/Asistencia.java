@@ -45,10 +45,6 @@ public class Asistencia {
     @Column(nullable = false)
     private LocalDate fecha;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private EstadoAsistencia estado;
-
     @Column(length = 255)
     private String observacion;
 }
