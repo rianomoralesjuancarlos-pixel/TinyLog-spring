@@ -30,7 +30,7 @@ public interface AcudienteMapper {
     @Mapping(source = "dir", target = "direc")
     @Mapping(source = "tel", target = "tele")
     @Mapping(source = "numDoc", target = "numDoc")
-    @Mapping(source = "tipoDoc.id", target = "tipoDoc")
+    @Mapping(source = "tipoDoc.abreviatura", target = "tipoDoc")
     @Mapping(source = "tipoAcudiente.nom_TipoAcu", target = "tipAcu")
     @Mapping(source = "barrio.codigo", target = "barrio")
     @Mapping(source = "ciudad.codigo", target = "ciudad")
