@@ -22,6 +22,9 @@ public class JustificacionDto {
     private String descripcion;
     private String estado;
     private LocalDateTime fechaCreacion;
+    private LocalDateTime fechaRevision;
     private Long acudienteId;
     private String nombreAcudiente;
+    private Long docenteId;
+    private String nombreDocente;
 }
