@@ -8,7 +8,7 @@ import com.sena.tinylog.dtos.UsuarioDtoResponse;
 import com.sena.tinylog.models.usuarios.Usuario;
 
 @Mapper(componentModel = "spring")
-public interface UsuarioMapper{
+public interface UsuarioMapper {
 
  // convertir de Entidad a DTO
     @Mapping(source = "nom", target = "nomb")
