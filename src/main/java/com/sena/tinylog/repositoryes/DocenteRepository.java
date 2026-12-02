@@ -8,5 +8,5 @@ import com.sena.tinylog.models.usuarios.Docente;
 
 public interface DocenteRepository extends JpaRepository<Docente, Long> {
 
-    Optional<Docente> findByNumDoc(String numDoc);
+        Optional<Docente> findByNumDoc(String numDoc);
 }

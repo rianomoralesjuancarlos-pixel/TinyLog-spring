@@ -13,4 +13,6 @@ public interface JustificacionService {
     List<JustificacionDto> listarTodas();
 
     JustificacionDto obtenerPorId(Long id);
+
+    JustificacionDto aprobarJustificacion(JustificacionDto dto);
 }

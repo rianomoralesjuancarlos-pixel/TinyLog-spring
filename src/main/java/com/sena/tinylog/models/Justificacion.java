@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import com.sena.tinylog.models.usuarios.Acudiente;
+import com.sena.tinylog.models.usuarios.Docente;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -46,6 +47,13 @@ public class Justificacion {
     @Builder.Default
     @Column(nullable = false, length = 30)
     private String estado = "PENDIENTE";
+
+    @Column(name = "fecha_revision")
+    private LocalDateTime fechaRevision;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "docente_id")
+    private Docente docente;
 
     @Builder.Default
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
