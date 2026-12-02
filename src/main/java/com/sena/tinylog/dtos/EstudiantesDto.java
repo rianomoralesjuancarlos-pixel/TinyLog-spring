@@ -7,18 +7,23 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.SuperBuilder;
 
-@Getter 
-@Setter @AllArgsConstructor 
-@NoArgsConstructor 
-@SuperBuilder 
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class EstudiantesDto {
 
-    private Long id; // Útil si reutilizas el DTO en actualización o consultas
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(max = 80, message = "El nombre no puede superar los 80 caracteres")
+    private String nombre;
+
+    @NotBlank(message = "El apellido es obligatorio")
+    @Size(max = 80, message = "El apellido no puede superar los 80 caracteres")
+    private String apellido;
 
     @Past(message = "La fecha de nacimiento debe ser anterior a la fecha actual")
     private LocalDate fechaNacimiento;
@@ -36,7 +41,4 @@ public class EstudiantesDto {
 
     @NotNull(message = "El ID del acudiente es obligatorio")
     private Long acudienteId;
-
-    
-
 }
