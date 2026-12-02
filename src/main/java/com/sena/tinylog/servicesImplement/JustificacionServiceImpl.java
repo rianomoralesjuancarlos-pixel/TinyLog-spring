@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.sena.tinylog.dtos.JustificacionDto;
 import com.sena.tinylog.mappers.JustificacionMapper;
 import com.sena.tinylog.models.Justificacion;
@@ -24,8 +25,8 @@ public class JustificacionServiceImpl implements JustificacionService {
 
     private final JustificacionRepository justificacionRepository;
     private final AcudienteRepository acudienteRepository;
-    private final JustificacionMapper justificacionMapper;
     private final DocenteRepository docenteRepository;
+    private final JustificacionMapper justificacionMapper;
 
     @Override
     @Transactional
@@ -38,7 +39,7 @@ public class JustificacionServiceImpl implements JustificacionService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe un acudiente con id: " + dto.getAcudienteId()));
 
-        Justificacion justificacion = justificacionMapper.toEntity(dto, acudiente);
+        Justificacion justificacion = justificacionMapper.toEntity(dto, acudiente, null);
         justificacion.setEstado("PENDIENTE");
         justificacion.setFechaCreacion(LocalDateTime.now());
 
