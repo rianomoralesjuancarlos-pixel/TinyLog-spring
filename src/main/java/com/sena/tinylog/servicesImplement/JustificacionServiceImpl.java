@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.sena.tinylog.dtos.JustificacionDto;
 import com.sena.tinylog.mappers.JustificacionMapper;
 import com.sena.tinylog.models.Justificacion;
