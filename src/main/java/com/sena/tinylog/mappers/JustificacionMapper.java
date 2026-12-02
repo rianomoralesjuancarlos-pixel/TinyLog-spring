@@ -27,4 +27,5 @@ public interface JustificacionMapper {
     @Mapping(source = "dto.fechaCreacion", target = "fechaCreacion")
     @Mapping(source = "acudiente", target = "acudiente")
     Justificacion toEntity(JustificacionDto dto, Acudiente acudiente);
+
 }
