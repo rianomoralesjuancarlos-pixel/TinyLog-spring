@@ -12,7 +12,7 @@ import com.sena.tinylog.models.usuarios.Estudiantes;
 public interface EstudiantesMapper {
 
     @Mapping(source = "acudiente.id", target = "acudienteId")
-    EstudianteDtoResponse toDto(Estudiantes estudiante);
+    EstudianteDtoResponse toDto(Estudiantes estudiantes);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "acudiente", ignore = true)
