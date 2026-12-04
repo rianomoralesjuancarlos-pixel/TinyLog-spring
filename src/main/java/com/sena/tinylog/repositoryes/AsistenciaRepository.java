@@ -1,12 +1,13 @@
 package com.sena.tinylog.repositoryes;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
+
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.sena.tinylog.models.usuarios.Asistencia;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
