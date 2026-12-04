@@ -120,7 +120,7 @@ public class AcudienteServicesImpl implements AcudienteServices {
 
         @Override
         @Transactional(readOnly = true)
-        public AcudienteDtoResponse buscarAcuId(Long id) {
+        public AcudienteDtoResponse buscarPorId(Long id) {
                 Acudiente acudiente = acudienteRepository.findById(id)
                                 .orElseThrow(() -> new EntityNotFoundException(
                                                 "No se encontro usuario con id: " + id));
