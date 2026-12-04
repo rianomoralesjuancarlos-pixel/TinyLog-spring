@@ -13,7 +13,7 @@ public interface AcudienteServices {
     List<AcudienteDtoResponse> ListarTodos();
 
     //Consultar acudiente por id
-    AcudienteDtoResponse buscarAcuId(Long id);
+    AcudienteDtoResponse buscarPorId(Long id);
 
     //Actualizar acudiente
     AcudienteDtoResponse actualizar(Long id, AcudienteDto acudienteDto);

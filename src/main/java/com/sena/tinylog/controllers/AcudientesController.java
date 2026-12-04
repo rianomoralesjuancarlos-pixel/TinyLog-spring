@@ -44,7 +44,7 @@ public class AcudientesController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping
-    public ResponseEntity<AcudienteDtoResponse> saveAcu(@Valid @RequestBody AcudienteDto dto) {
+    public ResponseEntity<AcudienteDtoResponse> guardar(@Valid @RequestBody AcudienteDto dto) {
         AcudienteDtoResponse acusave = acuser.guardar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(acusave);
     }
@@ -54,8 +54,9 @@ public class AcudientesController {
             @ApiResponse(responseCode = "200", description = "Consulta realizada correctamente", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = AcudienteDtoResponse.class)))),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
+
     @GetMapping
-    public ResponseEntity<List<AcudienteDtoResponse>> todosAcu() {
+    public ResponseEntity<List<AcudienteDtoResponse>> ListarTodos() {
         return ResponseEntity.ok(acuser.ListarTodos());
     }
 
@@ -66,9 +67,9 @@ public class AcudientesController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<AcudienteDtoResponse> acuporId(
+    public ResponseEntity<AcudienteDtoResponse> buscarPorId(
             @Parameter(description = "ID del acudiente", example = "1", required = true) @PathVariable Long id) {
-        return ResponseEntity.ok(acuser.buscarAcuId(id));
+        return ResponseEntity.ok(acuser.buscarPorId(id));
     }
 
     @Operation(summary = "Consultar acudiente por ID en el cuerpo", description = "Obtiene un acudiente enviando su ID dentro del objeto DTO.")
@@ -79,11 +80,11 @@ public class AcudientesController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping("/buscar")
-    public ResponseEntity<AcudienteDtoResponse> acuporId2(@RequestBody AcudienteDto dto) {
+    public ResponseEntity<AcudienteDtoResponse> BuscarporId2(@RequestBody AcudienteDto dto) {
         if (dto.getId() == null) {
             return ResponseEntity.badRequest().build();
         }
-        return ResponseEntity.ok(acuser.buscarAcuId(dto.getId()));
+        return ResponseEntity.ok(acuser.buscarPorId(dto.getId()));
     }
 
     @Operation(summary = "Actualizar acudiente", description = "Actualiza los datos de un acudiente existente por su ID.")
@@ -94,7 +95,7 @@ public class AcudientesController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PutMapping("/{id}")
-    public ResponseEntity<AcudienteDtoResponse> updateCli(
+    public ResponseEntity<AcudienteDtoResponse> actualizar(
             @Parameter(description = "ID del acudiente", example = "1", required = true) @PathVariable Long id,
             @Valid @RequestBody AcudienteDto dto) {
         AcudienteDtoResponse acudienteActualizado = acuser.actualizar(id, dto);
