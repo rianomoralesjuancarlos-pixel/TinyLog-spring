@@ -5,12 +5,15 @@ import java.time.LocalDate;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 
 =======
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 >>>>>>> 00d99e9ee5f9be39732f35d21d38d9b31080ba9a
+=======
+>>>>>>> 62a34f716f2c06d13a2de3cf348ff67088a16082
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -50,6 +53,7 @@ public class Asistencia {
     @Column(nullable = false)
     private LocalDate fecha;
 
+<<<<<<< HEAD
 
     @Column(nullable = false, length = 20)
     private String estadoEstudiante;
@@ -57,6 +61,8 @@ public class Asistencia {
     @Column(nullable = false, length = 20)
     private EstadoAsistencia estado;
 
+=======
+>>>>>>> 62a34f716f2c06d13a2de3cf348ff67088a16082
     @Column(length = 255)
     private String observacion;
 }

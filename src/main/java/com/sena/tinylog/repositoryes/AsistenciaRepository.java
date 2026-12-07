@@ -9,8 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.models.usuarios.EstadoAsistencia;
 
-
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
+<<<<<<< HEAD
 
     List<Asistencia> findByFecha(LocalDate fecha);
 
@@ -35,4 +35,6 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
             EstadoAsistencia estado
     );
 >>>>>>> 00d99e9ee5f9be39732f35d21d38d9b31080ba9a
+=======
+>>>>>>> 62a34f716f2c06d13a2de3cf348ff67088a16082
 }

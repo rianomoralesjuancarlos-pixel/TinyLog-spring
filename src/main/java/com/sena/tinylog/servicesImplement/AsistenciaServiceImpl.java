@@ -1,5 +1,6 @@
 package com.sena.tinylog.servicesImplement;
 
+<<<<<<< HEAD
 import java.time.LocalDate;
 import java.util.List;
 
@@ -141,4 +142,7 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         );
 >>>>>>> 00d99e9ee5f9be39732f35d21d38d9b31080ba9a
     }
+=======
+public class AsistenciaServiceImpl  {
+>>>>>>> 62a34f716f2c06d13a2de3cf348ff67088a16082
 }
