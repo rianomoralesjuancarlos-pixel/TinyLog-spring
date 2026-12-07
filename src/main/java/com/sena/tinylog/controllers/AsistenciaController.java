@@ -16,9 +16,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import com.sena.tinylog.dtos.AsistenciaDto;
+import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
+import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.exceptions.ApiErrorResponse;
+import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.services.AsistenciaServices;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -33,10 +38,36 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/asistencias")
 @RequiredArgsConstructor
-@Tag(name = "Asistencia", description = "Gestión diaria de asistencia de estudiantes")
+@Tag(name = "Asistencia", description = "Gestión diaria y reportes de asistencia de estudiantes")
 public class AsistenciaController {
 
     private final AsistenciaServices asistenciaService;
+
+    @Operation(summary = "Registrar o actualizar asistencia", description = "Crea o actualiza el registro único de asistencia por estudiante y fecha.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Asistencia guardada o actualizada correctamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = Asistencia.class))),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos"),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @PostMapping("/registrar")
+    public ResponseEntity<Asistencia> guardarOActualizar(@Valid @RequestBody RegistroAsistenciaRequest request) {
+        return ResponseEntity.ok(asistenciaService.guardarOActualizar(request));
+    }
+
+    @Operation(summary = "Generar reporte de asistencia", description = "Genera el consolidado de asistencias entre dos fechas.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Reporte generado correctamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ReporteAsistenciaDto.class))),
+            @ApiResponse(responseCode = "400", description = "Rango de fechas inválido"),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @GetMapping("/reporte")
+    public ResponseEntity<ReporteAsistenciaDto> generarReporte(
+            @Parameter(description = "Fecha inicial (YYYY-MM-DD)", example = "2026-12-01", required = true)
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+            @Parameter(description = "Fecha final (YYYY-MM-DD)", example = "2026-12-07", required = true)
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        return ResponseEntity.ok(asistenciaService.generarReporte(fechaInicio, fechaFin));
+    }
 
     @Operation(summary = "Listar asistencias", description = "Retorna todas las asistencias o las filtradas por fecha o estudiante.")
     @ApiResponses(value = {
@@ -45,9 +76,7 @@ public class AsistenciaController {
     })
     @GetMapping
     public ResponseEntity<List<AsistenciaDto>> listar(
-            @Parameter(description = "Fecha de asistencia (YYYY-MM-DD)", example = "2026-12-07")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-            @Parameter(description = "ID del estudiante", example = "1")
             @RequestParam(required = false) Long estudianteId) {
         return ResponseEntity.ok(asistenciaService.listar(fecha, estudianteId));
     }
