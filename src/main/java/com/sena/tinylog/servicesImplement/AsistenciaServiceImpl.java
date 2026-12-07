@@ -1,6 +1,5 @@
 package com.sena.tinylog.servicesImplement;
 
-<<<<<<< HEAD
 import java.time.LocalDate;
 import java.util.List;
 
@@ -8,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sena.tinylog.dtos.AsistenciaDto;
+import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
+import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.mappers.AsistenciaMapper;
 import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.models.usuarios.EstadoAsistencia;
@@ -22,12 +23,9 @@ import lombok.RequiredArgsConstructor;
 public class AsistenciaServiceImpl implements AsistenciaServices {
 
     private final AsistenciaRepository asistenciaRepository;
-<<<<<<< HEAD
     private final AsistenciaMapper asistenciaMapper;
-=======
 
     @Override
-    @Transactional
     public Asistencia guardarOActualizar(RegistroAsistenciaRequest request) {
         Asistencia asistencia = asistenciaRepository
                 .findByEstudianteIdAndFecha(request.estudianteId(), request.fecha())
@@ -37,16 +35,12 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         asistencia.setEstudianteNombre(request.estudianteNombre());
         asistencia.setDocenteId(request.docenteId());
         asistencia.setFecha(request.fecha());
-
-        asistencia.setEstadoEstudiante(request.estadoEstudiante().trim().toUpperCase());
-
+        asistencia.setEstadoEstudiante(normalizarTexto(request.estadoEstudiante()));
         asistencia.setEstado(request.estado());
-
         asistencia.setObservacion(request.observacion());
 
         return asistenciaRepository.save(asistencia);
     }
->>>>>>> 00d99e9ee5f9be39732f35d21d38d9b31080ba9a
 
     @Override
     @Transactional(readOnly = true)
@@ -67,10 +61,12 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         return asistenciaMapper.toDto(asistencia);
     }
 
-<<<<<<< HEAD
     @Override
     public AsistenciaDto agregar(AsistenciaDto dto) {
         Asistencia entidad = asistenciaMapper.toEntidad(dto);
+        if (entidad.getEstadoEstudiante() != null) {
+            entidad.setEstadoEstudiante(normalizarTexto(entidad.getEstadoEstudiante()));
+        }
         Asistencia guardada = asistenciaRepository.save(entidad);
         return asistenciaMapper.toDto(guardada);
     }
@@ -78,7 +74,13 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     @Override
     public List<AsistenciaDto> agregarLote(List<AsistenciaDto> dtos) {
         List<Asistencia> entidades = dtos.stream()
-                .map(asistenciaMapper::toEntidad)
+                .map(dto -> {
+                    Asistencia entidad = asistenciaMapper.toEntidad(dto);
+                    if (entidad.getEstadoEstudiante() != null) {
+                        entidad.setEstadoEstudiante(normalizarTexto(entidad.getEstadoEstudiante()));
+                    }
+                    return entidad;
+                })
                 .toList();
         return asistenciaMapper.toDtoList(asistenciaRepository.saveAll(entidades));
     }
@@ -90,7 +92,7 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         entidad.setEstudianteNombre(dto.getEstudianteNombre());
         entidad.setDocenteId(dto.getDocenteId());
         entidad.setFecha(dto.getFecha());
-        entidad.setEstadoEstudiante(dto.getEstadoEstudiante());
+        entidad.setEstadoEstudiante(normalizarTexto(dto.getEstadoEstudiante()));
         entidad.setObservacion(dto.getObservacion());
         return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
     }
@@ -98,7 +100,7 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     @Override
     public AsistenciaDto actualizarEstado(Long id, String estadoEstudiante) {
         Asistencia entidad = obtenerEntidad(id);
-        entidad.setEstadoEstudiante(estadoEstudiante);
+        entidad.setEstadoEstudiante(normalizarTexto(estadoEstudiante));
         return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
     }
 
@@ -108,18 +110,14 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         asistenciaRepository.delete(entidad);
     }
 
-    private Asistencia obtenerEntidad(Long id) {
-        return asistenciaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Asistencia no encontrada con ID: " + id));
-=======
+    @Override
+    @Transactional(readOnly = true)
+    public ReporteAsistenciaDto generarReporte(LocalDate fechaInicio, LocalDate fechaFin) {
+        if (fechaInicio != null && fechaFin != null && fechaFin.isBefore(fechaInicio)) {
+            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio");
+        }
 
-        long presentes = asistenciaRepository.countByFechaBetweenAndEstadoEstudiante(
-                fechaInicio, fechaFin, "PRESENTE");
-        long ausentes = asistenciaRepository.countByFechaBetweenAndEstadoEstudiante(
-                fechaInicio, fechaFin, "AUSENTE");
-        long tardanzas = asistenciaRepository.countByFechaBetweenAndEstadoEstudiante(
-                fechaInicio, fechaFin, "TARDANZA");
-
+        List<Asistencia> registros = asistenciaRepository.findByFechaBetween(fechaInicio, fechaFin);
         long presentes = asistenciaRepository.countByFechaBetweenAndEstado(
                 fechaInicio, fechaFin, EstadoAsistencia.PRESENTE);
         long ausentes = asistenciaRepository.countByFechaBetweenAndEstado(
@@ -128,7 +126,6 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
                 fechaInicio, fechaFin, EstadoAsistencia.TARDANZA);
         long justificados = asistenciaRepository.countByFechaBetweenAndEstado(
                 fechaInicio, fechaFin, EstadoAsistencia.JUSTIFICADO);
-
 
         return new ReporteAsistenciaDto(
                 fechaInicio,
@@ -140,9 +137,14 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
                 justificados,
                 registros
         );
->>>>>>> 00d99e9ee5f9be39732f35d21d38d9b31080ba9a
     }
-=======
-public class AsistenciaServiceImpl  {
->>>>>>> 62a34f716f2c06d13a2de3cf348ff67088a16082
+
+    private String normalizarTexto(String valor) {
+        return valor == null ? null : valor.trim().toUpperCase();
+    }
+
+    private Asistencia obtenerEntidad(Long id) {
+        return asistenciaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Asistencia no encontrada con ID: " + id));
+    }
 }
