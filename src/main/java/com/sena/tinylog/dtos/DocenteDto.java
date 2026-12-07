@@ -15,5 +15,6 @@ public class DocenteDto extends UsuarioDto {
 
     private String cargo;
     private Double salario;
+    private String correoInstitucional;
 
 }
