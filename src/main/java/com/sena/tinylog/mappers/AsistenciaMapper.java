@@ -1,22 +1,20 @@
 package com.sena.tinylog.mappers;
 
-import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
+import java.util.List;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import com.sena.tinylog.dtos.AsistenciaDto;
 import com.sena.tinylog.models.usuarios.Asistencia;
 
+@Mapper(componentModel = "spring")
 public interface AsistenciaMapper {
 
-    default Asistencia toEntity(RegistroAsistenciaRequest request) {
-        Asistencia asistencia = new Asistencia();
-        actualizarEntidad(request, asistencia);
-        return asistencia;
-    }
+    @Mapping(target = "id", ignore = true)
+    Asistencia toEntidad(AsistenciaDto asistenciaDto);
 
-    default void actualizarEntidad(RegistroAsistenciaRequest request, Asistencia asistencia) {
-        asistencia.setEstudianteId(request.estudianteId());
-        asistencia.setEstudianteNombre(request.estudianteNombre());
-        asistencia.setDocenteId(request.docenteId());
-        asistencia.setFecha(request.fecha());
-        asistencia.setEstadoEstudiante(request.estadoEstudiante().trim().toUpperCase());
-        asistencia.setObservacion(request.observacion());
-    }
+    AsistenciaDto toDto(Asistencia asistencia);
+
+    List<AsistenciaDto> toDtoList(List<Asistencia> asistencias);
 }

@@ -1,28 +1,22 @@
 package com.sena.tinylog.repositoryes;
 
-
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import com.sena.tinylog.models.usuarios.Asistencia;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.sena.tinylog.models.usuarios.Asistencia;
+
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
-    List<Asistencia> findByFechaOrderByEstudianteNombreAsc(LocalDate fecha);
+    List<Asistencia> findByFecha(LocalDate fecha);
 
-    List<Asistencia> findByFechaBetweenOrderByFechaAscEstudianteNombreAsc(
-            LocalDate fechaInicio,
-            LocalDate fechaFin
-    );
+    List<Asistencia> findByEstudianteId(Long estudianteId);
+
+    List<Asistencia> findByDocenteIdAndFecha(Long docenteId, LocalDate fecha);
 
     Optional<Asistencia> findByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
 
-    long countByFechaBetweenAndEstadoEstudiante(
-            LocalDate fechaInicio,
-            LocalDate fechaFin,
-            String estadoEstudiante
-    );
+    boolean existsByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
 }

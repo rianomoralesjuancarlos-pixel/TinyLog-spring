@@ -6,71 +6,83 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
-import com.sena.tinylog.dtos.ReporteAsistenciaDto;
+import com.sena.tinylog.dtos.AsistenciaDto;
+import com.sena.tinylog.mappers.AsistenciaMapper;
 import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.repositoryes.AsistenciaRepository;
-import com.sena.tinylog.services.AsistenciaService;
+import com.sena.tinylog.services.AsistenciaServices;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class AsistenciaServiceImpl implements AsistenciaService {
+@Transactional
+public class AsistenciaServiceImpl implements AsistenciaServices {
 
     private final AsistenciaRepository asistenciaRepository;
-
-    @Override
-    @Transactional
-    public Asistencia guardarOActualizar(RegistroAsistenciaRequest request) {
-        Asistencia asistencia = asistenciaRepository
-                .findByEstudianteIdAndFecha(request.estudianteId(), request.fecha())
-                .orElseGet(Asistencia::new);
-
-        asistencia.setEstudianteId(request.estudianteId());
-        asistencia.setEstudianteNombre(request.estudianteNombre());
-        asistencia.setDocenteId(request.docenteId());
-        asistencia.setFecha(request.fecha());
-        asistencia.setEstado(request.estado());
-        asistencia.setObservacion(request.observacion());
-
-        return asistenciaRepository.save(asistencia);
-    }
+    private final AsistenciaMapper asistenciaMapper;
 
     @Override
     @Transactional(readOnly = true)
-    public List<Asistencia> listarPorFecha(LocalDate fecha) {
-        return asistenciaRepository.findByFechaOrderByEstudianteNombreAsc(fecha);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public ReporteAsistenciaDto generarReporte(LocalDate fechaInicio, LocalDate fechaFin) {
-        if (fechaFin.isBefore(fechaInicio)) {
-            throw new IllegalArgumentException("La fecha final no puede ser anterior a la fecha inicial.");
+    public List<AsistenciaDto> listar(LocalDate fecha, Long estudianteId) {
+        if (fecha != null) {
+            return asistenciaMapper.toDtoList(asistenciaRepository.findByFecha(fecha));
         }
+        if (estudianteId != null) {
+            return asistenciaMapper.toDtoList(asistenciaRepository.findByEstudianteId(estudianteId));
+        }
+        return asistenciaMapper.toDtoList(asistenciaRepository.findAll());
+    }
 
-        List<Asistencia> registros = asistenciaRepository
-                .findByFechaBetweenOrderByFechaAscEstudianteNombreAsc(fechaInicio, fechaFin);
+    @Override
+    @Transactional(readOnly = true)
+    public AsistenciaDto buscarPorId(Long id) {
+        Asistencia asistencia = obtenerEntidad(id);
+        return asistenciaMapper.toDto(asistencia);
+    }
 
-        long presentes = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.PRESENTE);
-        long ausentes = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.AUSENTE);
-        long tardanzas = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.TARDANZA);
-        long justificados = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.JUSTIFICADO);
+    @Override
+    public AsistenciaDto agregar(AsistenciaDto dto) {
+        Asistencia entidad = asistenciaMapper.toEntidad(dto);
+        Asistencia guardada = asistenciaRepository.save(entidad);
+        return asistenciaMapper.toDto(guardada);
+    }
 
-        return new ReporteAsistenciaDto(
-                fechaInicio,
-                fechaFin,
-                registros.size(),
-                presentes,
-                ausentes,
-                tardanzas,
-                justificados,
-                registros
-        );
+    @Override
+    public List<AsistenciaDto> agregarLote(List<AsistenciaDto> dtos) {
+        List<Asistencia> entidades = dtos.stream()
+                .map(asistenciaMapper::toEntidad)
+                .toList();
+        return asistenciaMapper.toDtoList(asistenciaRepository.saveAll(entidades));
+    }
+
+    @Override
+    public AsistenciaDto editar(Long id, AsistenciaDto dto) {
+        Asistencia entidad = obtenerEntidad(id);
+        entidad.setEstudianteId(dto.getEstudianteId());
+        entidad.setEstudianteNombre(dto.getEstudianteNombre());
+        entidad.setDocenteId(dto.getDocenteId());
+        entidad.setFecha(dto.getFecha());
+        entidad.setEstadoEstudiante(dto.getEstadoEstudiante());
+        entidad.setObservacion(dto.getObservacion());
+        return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
+    }
+
+    @Override
+    public AsistenciaDto actualizarEstado(Long id, String estadoEstudiante) {
+        Asistencia entidad = obtenerEntidad(id);
+        entidad.setEstadoEstudiante(estadoEstudiante);
+        return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        Asistencia entidad = obtenerEntidad(id);
+        asistenciaRepository.delete(entidad);
+    }
+
+    private Asistencia obtenerEntidad(Long id) {
+        return asistenciaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Asistencia no encontrada con ID: " + id));
     }
 }
