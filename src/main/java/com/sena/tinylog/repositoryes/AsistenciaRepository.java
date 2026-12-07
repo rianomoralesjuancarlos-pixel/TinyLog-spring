@@ -7,6 +7,8 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.sena.tinylog.models.usuarios.Asistencia;
+import com.sena.tinylog.models.usuarios.EstadoAsistencia;
+
 
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
@@ -18,5 +20,19 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
     Optional<Asistencia> findByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
 
+<<<<<<< HEAD
     boolean existsByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
+=======
+
+    long countByFechaBetweenAndEstadoEstudiante(
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            String estadoEstudiante
+
+    long countByFechaBetweenAndEstado(
+            LocalDate fechaInicio,
+            LocalDate fechaFin,
+            EstadoAsistencia estado
+    );
+>>>>>>> 00d99e9ee5f9be39732f35d21d38d9b31080ba9a
 }
