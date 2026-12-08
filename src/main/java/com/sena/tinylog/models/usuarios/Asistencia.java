@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -12,10 +13,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
 
 @Entity
 @Table(
@@ -26,7 +29,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 public class Asistencia {
 
     @Id
@@ -45,7 +48,8 @@ public class Asistencia {
     @Column(nullable = false)
     private LocalDate fecha;
 
-    @Column(name = "estado_estudiante", nullable = false, length = 20)
+
+    @Column(nullable = false, length = 20)
     private String estadoEstudiante;
 
     @Enumerated(EnumType.STRING)

@@ -11,7 +11,6 @@ import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
 import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.mappers.AsistenciaMapper;
 import com.sena.tinylog.models.usuarios.Asistencia;
-import com.sena.tinylog.models.usuarios.EstadoAsistencia;
 import com.sena.tinylog.repositoryes.AsistenciaRepository;
 import com.sena.tinylog.services.AsistenciaServices;
 
@@ -24,23 +23,6 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
 
     private final AsistenciaRepository asistenciaRepository;
     private final AsistenciaMapper asistenciaMapper;
-
-    @Override
-    public Asistencia guardarOActualizar(RegistroAsistenciaRequest request) {
-        Asistencia asistencia = asistenciaRepository
-                .findByEstudianteIdAndFecha(request.estudianteId(), request.fecha())
-                .orElseGet(Asistencia::new);
-
-        asistencia.setEstudianteId(request.estudianteId());
-        asistencia.setEstudianteNombre(request.estudianteNombre());
-        asistencia.setDocenteId(request.docenteId());
-        asistencia.setFecha(request.fecha());
-        asistencia.setEstadoEstudiante(normalizarTexto(request.estadoEstudiante()));
-        asistencia.setEstado(request.estado());
-        asistencia.setObservacion(request.observacion());
-
-        return asistenciaRepository.save(asistencia);
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -108,39 +90,6 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     public void eliminar(Long id) {
         Asistencia entidad = obtenerEntidad(id);
         asistenciaRepository.delete(entidad);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public ReporteAsistenciaDto generarReporte(LocalDate fechaInicio, LocalDate fechaFin) {
-        if (fechaInicio != null && fechaFin != null && fechaFin.isBefore(fechaInicio)) {
-            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio");
-        }
-
-        List<Asistencia> registros = asistenciaRepository.findByFechaBetween(fechaInicio, fechaFin);
-        long presentes = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.PRESENTE);
-        long ausentes = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.AUSENTE);
-        long tardanzas = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.TARDANZA);
-        long justificados = asistenciaRepository.countByFechaBetweenAndEstado(
-                fechaInicio, fechaFin, EstadoAsistencia.JUSTIFICADO);
-
-        return new ReporteAsistenciaDto(
-                fechaInicio,
-                fechaFin,
-                registros.size(),
-                presentes,
-                ausentes,
-                tardanzas,
-                justificados,
-                registros
-        );
-    }
-
-    private String normalizarTexto(String valor) {
-        return valor == null ? null : valor.trim().toUpperCase();
     }
 
     private Asistencia obtenerEntidad(Long id) {

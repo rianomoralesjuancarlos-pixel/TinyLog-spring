@@ -99,97 +99,49 @@ public class SecurityConfig {
                                 // ==========================================
 
                                 .authorizeHttpRequests(auth -> auth
+						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+						.requestMatchers("/swagger-ui.html", "/swagger-ui/**",
+								"/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml")
+						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
 
-                                                // Permitir el procesamiento interno de errores
-                                                // generados durante la ejecución de la aplicación
-                                                .dispatcherTypeMatchers(DispatcherType.ERROR)
-                                                .permitAll()
+						// Registro publico (solo para desarrollo)
+						.requestMatchers(HttpMethod.POST, "/api/acudientes", "/api/docentes", "/api/directivos")
+						.permitAll()
 
-                                                // ----------------------------------
-                                                // DOCUMENTACIÓN SWAGGER
-                                                // ----------------------------------
+						// Solo el administrador
+						.requestMatchers("/api/usuarios/**", "/api/directivos/**")
+						.hasAuthority("ROLE_ADMIN")
 
-                                                .requestMatchers(
-                                                                "/swagger-ui.html",
-                                                                "/swagger-ui/**",
-                                                                "/v3/api-docs",
-                                                                "/v3/api-docs/**",
-                                                                "/v3/api-docs.yaml")
-                                                .permitAll()
+						// Calendario: todos consultan, direccion administra
+						.requestMatchers(HttpMethod.GET, "/api/calendario/**")
+						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
 
-                                                // ----------------------------------
-                                                // RUTAS PÚBLICAS
-                                                // ----------------------------------
+						// Justificaciones
+						.requestMatchers(HttpMethod.POST, "/api/justificaciones")
+						.hasAuthority("ROLE_ACUDIENTE")
+						.requestMatchers(HttpMethod.GET, "/api/justificaciones/acudiente/*")
+						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
+						.requestMatchers(HttpMethod.PUT, "/api/justificaciones/aprobar")
+						.hasAuthority("ROLE_DOCENTE")
+						.requestMatchers(HttpMethod.GET, "/api/justificaciones/**")
+						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
 
-                                                .requestMatchers(
-                                                                HttpMethod.POST,
-                                                                "/auth/login",
-                                                                "/api/clientes/crear")
-                                                .permitAll()
+						// Asistencia y reportes
+						.requestMatchers("/api/asistencias/**", "/api/reportes/**")
+						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
 
-                                                // ----------------------------------
-                                                // GESTIÓN DE CLIENTES
-                                                // ----------------------------------
+						// El docente solo consulta estas secciones
+						.requestMatchers(HttpMethod.GET, "/api/estudiantes/**", "/api/registro-datos/**")
+						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
 
-                                                // Consultar clientes
-                                                .requestMatchers(
-                                                                HttpMethod.GET,
-                                                                "/api/clientes",
-                                                                "/api/clientes/**")
-                                                .hasAnyAuthority(
-                                                                "ROLE_ADMIN",
-                                                                "ROLE_VETERINARIO",
-                                                                "ROLE_AUXILIAR")
+						.requestMatchers("/api/estudiantes/**", "/api/registro-datos/**",
+								"/api/acudientes/**", "/api/docentes/**", "/api/calendario/**")
+						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO")
 
-                                                // Buscar clientes mediante POST
-                                                .requestMatchers(
-                                                                HttpMethod.POST,
-                                                                "/api/clientes/buscar")
-                                                .hasAnyAuthority(
-                                                                "ROLE_ADMIN",
-                                                                "ROLE_VETERINARIO",
-                                                                "ROLE_AUXILIAR")
+						.anyRequest().denyAll())
 
-                                                // Actualizar clientes
-                                                .requestMatchers(
-                                                                HttpMethod.PUT,
-                                                                "/api/clientes/**")
-                                                .hasAnyAuthority(
-                                                                "ROLE_ADMIN",
-                                                                "ROLE_AUXILIAR")
-
-                                                // Eliminar clientes
-                                                .requestMatchers(
-                                                                HttpMethod.DELETE,
-                                                                "/api/clientes/**")
-                                                .hasAuthority("ROLE_ADMIN")
-
-                                                // ----------------------------------
-                                                // GESTIÓN DE TRABAJADORES
-                                                // ----------------------------------
-
-                                                .requestMatchers(
-                                                                "/api/trabajadores",
-                                                                "/api/trabajadores/**")
-                                                .hasAuthority("ROLE_ADMIN")
-
-                                                // ----------------------------------
-                                                // GESTIÓN DE USUARIOS
-                                                // ----------------------------------
-
-                                                .requestMatchers(
-                                                                "/api/usuarios",
-                                                                "/api/usuarios/**")
-                                                .hasAuthority("ROLE_ADMIN")
-
-                                                // ----------------------------------
-                                                // DEMÁS SOLICITUDES
-                                                // ----------------------------------
-
-                                                .anyRequest()
-                                                .denyAll())
-
-                                // Registrar nuestro filtro JWT
+				// Registrar nuestro filtro JWT
                                 .addFilterBefore(
                                                 jwtFilter,
                                                 UsernamePasswordAuthenticationFilter.class);
