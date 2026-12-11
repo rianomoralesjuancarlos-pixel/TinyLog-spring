@@ -1,5 +1,6 @@
 package com.sena.tinylog.dtos;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,8 +12,9 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @NoArgsConstructor
 @SuperBuilder
-public class AcudienteDto extends UsuarioDto{
+public class AcudienteDto extends UsuarioDto {
 
+    @NotNull(message = "El tipo de acudiente es obligatorio")
     private Byte tipAcu;
 
 }
