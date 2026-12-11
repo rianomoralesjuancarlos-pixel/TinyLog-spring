@@ -50,6 +50,9 @@ public class JustificacionDto {
     @Size(max = 160, message = "El nombre del estudiante no puede superar los 160 caracteres")
     private String nombreEstudiante;
 
+    @Size(max = 60, message = "El curso no puede superar los 60 caracteres")
+    private String curso;
+
     private Long docenteId;
 
     @Size(max = 160, message = "El nombre del docente no puede superar los 160 caracteres")

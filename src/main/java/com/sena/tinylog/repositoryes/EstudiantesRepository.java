@@ -11,4 +11,6 @@ public interface EstudiantesRepository extends JpaRepository<Estudiantes, Long> 
 
     List<Estudiantes> findByAcudienteId(Long acudienteId);
 
+    List<Estudiantes> findByDocenteId(Long docenteId);
+
 }

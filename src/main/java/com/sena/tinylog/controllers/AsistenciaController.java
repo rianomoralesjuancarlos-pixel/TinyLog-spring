@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sena.tinylog.dtos.AsistenciaDto;
-import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
-import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.exceptions.ApiErrorResponse;
 import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.services.AsistenciaServices;
@@ -50,18 +48,18 @@ public class AsistenciaController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping("/registrar")
-    public ResponseEntity<Asistencia> guardarOActualizar(@Valid @RequestBody RegistroAsistenciaRequest request) {
+    public ResponseEntity<Asistencia> guardarOActualizar(@Valid @RequestBody AsistenciaDto request) {
         return ResponseEntity.ok(asistenciaService.guardarOActualizar(request));
     }
 
     @Operation(summary = "Generar reporte de asistencia", description = "Genera el consolidado de asistencias entre dos fechas.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Reporte generado correctamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ReporteAsistenciaDto.class))),
+            @ApiResponse(responseCode = "200", description = "Reporte generado correctamente", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = AsistenciaDto.class)))),
             @ApiResponse(responseCode = "400", description = "Rango de fechas inválido"),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping("/reporte")
-    public ResponseEntity<ReporteAsistenciaDto> generarReporte(
+    public ResponseEntity<List<AsistenciaDto>> generarReporte(
             @Parameter(description = "Fecha inicial (YYYY-MM-DD)", example = "2026-12-01", required = true)
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
             @Parameter(description = "Fecha final (YYYY-MM-DD)", example = "2026-12-07", required = true)

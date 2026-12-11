@@ -12,11 +12,23 @@ import com.sena.tinylog.models.usuarios.Estudiantes;
 public interface EstudiantesMapper {
 
     @Mapping(source = "acudiente.id", target = "acudienteId")
+    @Mapping(source = "docente.id", target = "docenteId")
+    @Mapping(target = "nombreDocente", expression = "java(nombreCompletoDocente(estudiantes))")
     EstudianteDtoResponse toDto(Estudiantes estudiantes);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "acudiente", ignore = true)
+    @Mapping(target = "docente", ignore = true)
     Estudiantes toEntity(EstudiantesDto dto);
+
+    default String nombreCompletoDocente(Estudiantes estudiantes) {
+        if (estudiantes == null || estudiantes.getDocente() == null) return "";
+        String nombre = estudiantes.getDocente().getNom() != null
+                ? estudiantes.getDocente().getNom() : "";
+        String apellido = estudiantes.getDocente().getApe() != null
+                ? estudiantes.getDocente().getApe() : "";
+        return (nombre + " " + apellido).trim();
+    }
 
     default Acudiente mapLongToAcudiente(Long acudienteId) {
         if (acudienteId == null) {

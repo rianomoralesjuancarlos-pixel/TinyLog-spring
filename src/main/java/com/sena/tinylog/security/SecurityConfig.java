@@ -100,7 +100,14 @@ public class SecurityConfig {
                         .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
 
                         // Estudiantes y registro de datos
-                        .requestMatchers(HttpMethod.GET, "/api/estudiantes/**", "/api/registro-datos/**")
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/estudiantes/acudiente/*",
+                                "/api/estudiantes/docente/*",
+                                "/api/docentes",
+                                "/api/docentes/**",
+                                "/api/registro-datos/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/estudiantes/**")
                         .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
                         .requestMatchers(
                                 "/api/estudiantes/**",

@@ -51,4 +51,8 @@ public class Estudiantes {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "acudiente_id", nullable = false)
     private Acudiente acudiente;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "docente_id")
+    private Docente docente;
 }

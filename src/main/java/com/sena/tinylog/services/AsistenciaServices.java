@@ -4,13 +4,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.sena.tinylog.dtos.AsistenciaDto;
-import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
-import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.models.usuarios.Asistencia;
 
 public interface AsistenciaServices {
 
-    Asistencia guardarOActualizar(RegistroAsistenciaRequest request);
+    Asistencia guardarOActualizar(AsistenciaDto request);
 
     List<AsistenciaDto> listar(LocalDate fecha, Long estudianteId);
 
@@ -26,5 +24,5 @@ public interface AsistenciaServices {
 
     void eliminar(Long id);
 
-    ReporteAsistenciaDto generarReporte(LocalDate fechaInicio, LocalDate fechaFin);
+    List<AsistenciaDto> generarReporte(LocalDate fechaInicio, LocalDate fechaFin);
 }

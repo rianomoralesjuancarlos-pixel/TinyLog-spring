@@ -38,19 +38,44 @@ public class JustificacionServiceImpl implements JustificacionService {
         if (dto == null || dto.getAcudienteId() == null) {
             throw new IllegalArgumentException("El id del acudiente es obligatorio.");
         }
+        if (dto.getEstudianteId() == null) {
+            throw new IllegalArgumentException("El id del estudiante es obligatorio.");
+        }
+        if (dto.getDocenteId() == null) {
+            throw new IllegalArgumentException("El id del docente es obligatorio.");
+        }
+        if (dto.getFechaAusencia() == null) {
+            throw new IllegalArgumentException("La fecha de ausencia es obligatoria.");
+        }
 
         Acudiente acudiente = acudienteRepository.findById(dto.getAcudienteId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe un acudiente con id: " + dto.getAcudienteId()));
 
-        Estudiantes estudiante = null;
-        if (dto.getEstudianteId() != null) {
-            estudiante = estudianteRepository.findById(dto.getEstudianteId())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "No existe un estudiante con id: " + dto.getEstudianteId()));
+        Estudiantes estudiante = estudianteRepository.findById(dto.getEstudianteId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe un estudiante con id: " + dto.getEstudianteId()));
+
+        if (estudiante.getAcudiente() == null
+                || !estudiante.getAcudiente().getId().equals(acudiente.getId())) {
+            throw new IllegalArgumentException(
+                    "El estudiante no pertenece al acudiente autenticado.");
         }
 
-        Justificacion justificacion = justificacionMapper.toEntity(dto, acudiente, estudiante, null);
+        Docente docente = docenteRepository.findById(dto.getDocenteId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe un docente con id: " + dto.getDocenteId()));
+
+        if (estudiante.getDocente() == null) {
+            throw new IllegalArgumentException(
+                    "El estudiante no tiene un docente responsable asignado.");
+        }
+        if (!estudiante.getDocente().getId().equals(docente.getId())) {
+            throw new IllegalArgumentException(
+                    "El docente seleccionado no corresponde al curso del estudiante.");
+        }
+
+        Justificacion justificacion = justificacionMapper.toEntity(dto, acudiente, estudiante, docente);
         justificacion.setEstado("PENDIENTE");
         justificacion.setFechaCreacion(LocalDateTime.now());
 
@@ -65,6 +90,23 @@ public class JustificacionServiceImpl implements JustificacionService {
             throw new IllegalArgumentException("El id del acudiente es obligatorio.");
         }
         List<Justificacion> lista = justificacionRepository.findByAcudienteId(acudienteId);
+        List<JustificacionDto> resultado = new ArrayList<>();
+        for (Justificacion j : lista) {
+            resultado.add(mapearConNombres(j));
+        }
+        return resultado;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<JustificacionDto> listarPorDocente(Long docenteId) {
+        if (docenteId == null) {
+            throw new IllegalArgumentException("El id del docente es obligatorio.");
+        }
+        docenteRepository.findById(docenteId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe un docente con id: " + docenteId));
+        List<Justificacion> lista = justificacionRepository.findByDocenteId(docenteId);
         List<JustificacionDto> resultado = new ArrayList<>();
         for (Justificacion j : lista) {
             resultado.add(mapearConNombres(j));
@@ -110,6 +152,12 @@ public class JustificacionServiceImpl implements JustificacionService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Justificación no encontrada con id: " + dto.getId()));
 
+        if (justificacion.getDocente() != null
+                && !justificacion.getDocente().getId().equals(docente.getId())) {
+            throw new IllegalArgumentException(
+                    "Solo el docente responsable puede aprobar esta justificación.");
+        }
+
         if (!"PENDIENTE".equalsIgnoreCase(justificacion.getEstado())) {
             throw new IllegalStateException(
                     "Solo se pueden aprobar justificaciones en estado PENDIENTE.");
@@ -133,10 +181,13 @@ public class JustificacionServiceImpl implements JustificacionService {
         }
 
         if (j.getEstudiante() != null) {
-        Estudiantes est = j.getEstudiante();
-        String nomEst = est.getNombre() != null ? est.getNombre() : "";
-        String apeEst = est.getApellido() != null ? est.getApellido() : "";
-        dto.setNombreEstudiante((nomEst + " " + apeEst).trim());
+            Estudiantes est = j.getEstudiante();
+            String nomEst = est.getNombre() != null ? est.getNombre() : "";
+            String apeEst = est.getApellido() != null ? est.getApellido() : "";
+            dto.setNombreEstudiante((nomEst + " " + apeEst).trim());
+            String nivel = est.getNivel() != null ? est.getNivel().trim() : "";
+            String salon = est.getSalon() != null ? est.getSalon().trim() : "";
+            dto.setCurso((nivel + (!nivel.isEmpty() && !salon.isEmpty() ? " · " : "") + salon).trim());
         }
 
         if (j.getDocente() != null) {

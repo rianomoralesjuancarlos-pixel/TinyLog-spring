@@ -9,8 +9,10 @@ import com.sena.tinylog.dtos.EstudianteDtoResponse;
 import com.sena.tinylog.dtos.EstudiantesDto;
 import com.sena.tinylog.mappers.EstudiantesMapper;
 import com.sena.tinylog.models.usuarios.Acudiente;
+import com.sena.tinylog.models.usuarios.Docente;
 import com.sena.tinylog.models.usuarios.Estudiantes;
 import com.sena.tinylog.repositoryes.AcudienteRepository;
+import com.sena.tinylog.repositoryes.DocenteRepository;
 import com.sena.tinylog.repositoryes.EstudiantesRepository;
 import com.sena.tinylog.services.EstudiantesServices;
 
@@ -23,14 +25,17 @@ public class EstudiantesServiceImpl implements EstudiantesServices{
 
     private final EstudiantesRepository estudiantesRepository;
     private final AcudienteRepository acudienteRepository;
+    private final DocenteRepository docenteRepository;
     private final EstudiantesMapper estudiantesMapper;
 
     @Override
     public EstudianteDtoResponse guardar(EstudiantesDto dto) {
         Acudiente acudiente = buscarAcudienteOrThrow(dto.getAcudienteId());
+        Docente docente = buscarDocenteSiExiste(dto.getDocenteId());
 
         Estudiantes estudiante = estudiantesMapper.toEntity(dto);
         estudiante.setAcudiente(acudiente);
+        estudiante.setDocente(docente);
 
         Estudiantes guardado = estudiantesRepository.save(estudiante);
         return estudiantesMapper.toDto(guardado);
@@ -63,9 +68,20 @@ public class EstudiantesServiceImpl implements EstudiantesServices{
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<EstudianteDtoResponse> listarPorDocente(Long docenteId) {
+        buscarDocenteSiExiste(docenteId);
+        return estudiantesRepository.findByDocenteId(docenteId)
+                .stream()
+                .map(estudiantesMapper::toDto)
+                .toList();
+    }
+
+    @Override
     public EstudianteDtoResponse actualizar(Long id, EstudiantesDto dto) {
         Estudiantes existente = buscarEstudianteOrThrow(id);
         Acudiente acudiente = buscarAcudienteOrThrow(dto.getAcudienteId());
+        Docente docente = buscarDocenteSiExiste(dto.getDocenteId());
 
         existente.setNombre(dto.getNombre());
         existente.setApellido(dto.getApellido());
@@ -74,6 +90,7 @@ public class EstudiantesServiceImpl implements EstudiantesServices{
         existente.setSalon(dto.getSalon());
         existente.setObservaciones(dto.getObservaciones());
         existente.setAcudiente(acudiente);
+        existente.setDocente(docente);
 
         Estudiantes actualizado = estudiantesRepository.save(existente);
         return estudiantesMapper.toDto(actualizado);
@@ -88,6 +105,12 @@ public class EstudiantesServiceImpl implements EstudiantesServices{
     private Estudiantes buscarEstudianteOrThrow(Long id) {
         return estudiantesRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con ID: " + id));
+    }
+
+    private Docente buscarDocenteSiExiste(Long docenteId) {
+        if (docenteId == null) return null;
+        return docenteRepository.findById(docenteId)
+                .orElseThrow(() -> new RuntimeException("Docente no encontrado con ID: " + docenteId));
     }
 
     private Acudiente buscarAcudienteOrThrow(Long acudienteId) {

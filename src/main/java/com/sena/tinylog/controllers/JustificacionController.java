@@ -74,6 +74,12 @@ public class JustificacionController {
         return ResponseEntity.ok(justificacionService.listarPorAcudiente(acudienteId));
     }
 
+    @GetMapping("/docente/{docenteId}")
+    public ResponseEntity<List<JustificacionDto>> listarPorDocente(
+            @Parameter(description = "ID del docente", example = "1", required = true) @PathVariable Long docenteId) {
+        return ResponseEntity.ok(justificacionService.listarPorDocente(docenteId));
+    }
+
     @Operation(summary = "Consultar justificación por ID", description = "Obtiene una justificación mediante su identificador único.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Justificación encontrada", content = @Content(mediaType = "application/json", schema = @Schema(implementation = JustificacionDto.class))),

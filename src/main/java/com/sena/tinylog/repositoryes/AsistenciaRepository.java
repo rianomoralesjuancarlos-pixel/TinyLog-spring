@@ -16,7 +16,7 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
     List<Asistencia> findByDocenteIdAndFecha(Long docenteId, LocalDate fecha);
 
-    Optional<Asistencia> findByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
-
     boolean existsByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
+
+    Optional<Asistencia> findByEstudianteIdAndFecha(Long estudianteId, LocalDate fecha);
 }

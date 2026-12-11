@@ -7,10 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sena.tinylog.dtos.AsistenciaDto;
-import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
-import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.mappers.AsistenciaMapper;
 import com.sena.tinylog.models.usuarios.Asistencia;
+import com.sena.tinylog.models.usuarios.EstadoAsistencia;
 import com.sena.tinylog.repositoryes.AsistenciaRepository;
 import com.sena.tinylog.services.AsistenciaServices;
 
@@ -23,6 +22,11 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
 
     private final AsistenciaRepository asistenciaRepository;
     private final AsistenciaMapper asistenciaMapper;
+
+    @Override
+    public Asistencia guardarOActualizar(AsistenciaDto request) {
+        return guardarSinDuplicar(asistenciaMapper.toEntidad(request));
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -39,32 +43,20 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     @Override
     @Transactional(readOnly = true)
     public AsistenciaDto buscarPorId(Long id) {
-        Asistencia asistencia = obtenerEntidad(id);
-        return asistenciaMapper.toDto(asistencia);
+        return asistenciaMapper.toDto(obtenerEntidad(id));
     }
 
     @Override
     public AsistenciaDto agregar(AsistenciaDto dto) {
-        Asistencia entidad = asistenciaMapper.toEntidad(dto);
-        if (entidad.getEstadoEstudiante() != null) {
-            entidad.setEstadoEstudiante(normalizarTexto(entidad.getEstadoEstudiante()));
-        }
-        Asistencia guardada = asistenciaRepository.save(entidad);
-        return asistenciaMapper.toDto(guardada);
+        return asistenciaMapper.toDto(guardarSinDuplicar(asistenciaMapper.toEntidad(dto)));
     }
 
     @Override
     public List<AsistenciaDto> agregarLote(List<AsistenciaDto> dtos) {
-        List<Asistencia> entidades = dtos.stream()
-                .map(dto -> {
-                    Asistencia entidad = asistenciaMapper.toEntidad(dto);
-                    if (entidad.getEstadoEstudiante() != null) {
-                        entidad.setEstadoEstudiante(normalizarTexto(entidad.getEstadoEstudiante()));
-                    }
-                    return entidad;
-                })
+        List<Asistencia> guardadas = dtos.stream()
+                .map(dto -> guardarSinDuplicar(asistenciaMapper.toEntidad(dto)))
                 .toList();
-        return asistenciaMapper.toDtoList(asistenciaRepository.saveAll(entidades));
+        return asistenciaMapper.toDtoList(guardadas);
     }
 
     @Override
@@ -75,6 +67,7 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         entidad.setDocenteId(dto.getDocenteId());
         entidad.setFecha(dto.getFecha());
         entidad.setEstadoEstudiante(normalizarTexto(dto.getEstadoEstudiante()));
+        entidad.setEstado(convertirEstado(entidad.getEstadoEstudiante()));
         entidad.setObservacion(dto.getObservacion());
         return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
     }
@@ -83,17 +76,57 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     public AsistenciaDto actualizarEstado(Long id, String estadoEstudiante) {
         Asistencia entidad = obtenerEntidad(id);
         entidad.setEstadoEstudiante(normalizarTexto(estadoEstudiante));
+        entidad.setEstado(convertirEstado(entidad.getEstadoEstudiante()));
         return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
     }
 
     @Override
     public void eliminar(Long id) {
-        Asistencia entidad = obtenerEntidad(id);
-        asistenciaRepository.delete(entidad);
+        asistenciaRepository.delete(obtenerEntidad(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AsistenciaDto> generarReporte(LocalDate fechaInicio, LocalDate fechaFin) {
+        return List.of();
+    }
+
+    // Si el estudiante ya tiene asistencia ese día, la actualiza en vez de insertar otra
+    private Asistencia guardarSinDuplicar(Asistencia nueva) {
+        nueva.setEstadoEstudiante(normalizarTexto(nueva.getEstadoEstudiante()));
+        nueva.setEstado(convertirEstado(nueva.getEstadoEstudiante()));
+
+        return asistenciaRepository
+                .findByEstudianteIdAndFecha(nueva.getEstudianteId(), nueva.getFecha())
+                .map(existente -> {
+                    existente.setEstudianteNombre(nueva.getEstudianteNombre());
+                    existente.setDocenteId(nueva.getDocenteId());
+                    existente.setEstadoEstudiante(nueva.getEstadoEstudiante());
+                    existente.setEstado(nueva.getEstado());
+                    existente.setObservacion(nueva.getObservacion());
+                    return asistenciaRepository.save(existente);
+                })
+                .orElseGet(() -> asistenciaRepository.save(nueva));
     }
 
     private Asistencia obtenerEntidad(Long id) {
         return asistenciaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Asistencia no encontrada con ID: " + id));
+    }
+
+    private String normalizarTexto(String texto) {
+        return texto == null ? null : texto.trim().toUpperCase();
+    }
+
+    // Llena también el enum cuando el texto coincide (PRESENTE, AUSENTE, TARDANZA, JUSTIFICADO)
+    private EstadoAsistencia convertirEstado(String texto) {
+        if (texto == null) {
+            return null;
+        }
+        try {
+            return EstadoAsistencia.valueOf(texto);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }
