@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sena.tinylog.dtos.AsistenciaDto;
+import com.sena.tinylog.dtos.RegistroAsistenciaRequest;
+import com.sena.tinylog.dtos.ReporteAsistenciaDto;
 import com.sena.tinylog.mappers.AsistenciaMapper;
 import com.sena.tinylog.models.usuarios.Asistencia;
 import com.sena.tinylog.repositoryes.AsistenciaRepository;
@@ -44,6 +46,9 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     @Override
     public AsistenciaDto agregar(AsistenciaDto dto) {
         Asistencia entidad = asistenciaMapper.toEntidad(dto);
+        if (entidad.getEstadoEstudiante() != null) {
+            entidad.setEstadoEstudiante(normalizarTexto(entidad.getEstadoEstudiante()));
+        }
         Asistencia guardada = asistenciaRepository.save(entidad);
         return asistenciaMapper.toDto(guardada);
     }
@@ -51,7 +56,13 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     @Override
     public List<AsistenciaDto> agregarLote(List<AsistenciaDto> dtos) {
         List<Asistencia> entidades = dtos.stream()
-                .map(asistenciaMapper::toEntidad)
+                .map(dto -> {
+                    Asistencia entidad = asistenciaMapper.toEntidad(dto);
+                    if (entidad.getEstadoEstudiante() != null) {
+                        entidad.setEstadoEstudiante(normalizarTexto(entidad.getEstadoEstudiante()));
+                    }
+                    return entidad;
+                })
                 .toList();
         return asistenciaMapper.toDtoList(asistenciaRepository.saveAll(entidades));
     }
@@ -63,7 +74,7 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
         entidad.setEstudianteNombre(dto.getEstudianteNombre());
         entidad.setDocenteId(dto.getDocenteId());
         entidad.setFecha(dto.getFecha());
-        entidad.setEstadoEstudiante(dto.getEstadoEstudiante());
+        entidad.setEstadoEstudiante(normalizarTexto(dto.getEstadoEstudiante()));
         entidad.setObservacion(dto.getObservacion());
         return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
     }
@@ -71,7 +82,7 @@ public class AsistenciaServiceImpl implements AsistenciaServices {
     @Override
     public AsistenciaDto actualizarEstado(Long id, String estadoEstudiante) {
         Asistencia entidad = obtenerEntidad(id);
-        entidad.setEstadoEstudiante(estadoEstudiante);
+        entidad.setEstadoEstudiante(normalizarTexto(estadoEstudiante));
         return asistenciaMapper.toDto(asistenciaRepository.save(entidad));
     }
 

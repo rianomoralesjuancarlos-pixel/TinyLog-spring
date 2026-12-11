@@ -35,6 +35,8 @@ public class JustificacionController {
 
     private final JustificacionService justificacionService;
 
+    
+
     @Operation(summary = "Crear una justificación", description = "Registra una nueva justificación enviada por un acudiente en estado PENDIENTE.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Justificación creada correctamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = JustificacionDto.class))),
@@ -66,7 +68,7 @@ public class JustificacionController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))
     })
 
-    @GetMapping("/acudiente/{Id}")
+    @GetMapping("/acudiente/{acudienteId}")
     public ResponseEntity<List<JustificacionDto>> listarPorAcudiente(
             @Parameter(description = "ID del acudiente", example = "1", required = true) @PathVariable Long acudienteId) {
         return ResponseEntity.ok(justificacionService.listarPorAcudiente(acudienteId));

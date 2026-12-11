@@ -9,11 +9,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sena.tinylog.dtos.JustificacionDto;
 import com.sena.tinylog.mappers.JustificacionMapper;
+
 import com.sena.tinylog.models.Justificacion;
 import com.sena.tinylog.models.usuarios.Acudiente;
 import com.sena.tinylog.models.usuarios.Docente;
+import com.sena.tinylog.models.usuarios.Estudiantes;
 import com.sena.tinylog.repositoryes.AcudienteRepository;
 import com.sena.tinylog.repositoryes.DocenteRepository;
+import com.sena.tinylog.repositoryes.EstudiantesRepository;
 import com.sena.tinylog.repositoryes.JustificacionRepository;
 import com.sena.tinylog.services.JustificacionService;
 
@@ -25,6 +28,7 @@ public class JustificacionServiceImpl implements JustificacionService {
 
     private final JustificacionRepository justificacionRepository;
     private final AcudienteRepository acudienteRepository;
+    private final EstudiantesRepository estudianteRepository;
     private final DocenteRepository docenteRepository;
     private final JustificacionMapper justificacionMapper;
 
@@ -39,12 +43,19 @@ public class JustificacionServiceImpl implements JustificacionService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No existe un acudiente con id: " + dto.getAcudienteId()));
 
-        Justificacion justificacion = justificacionMapper.toEntity(dto, acudiente, null);
+        Estudiantes estudiante = null;
+        if (dto.getEstudianteId() != null) {
+            estudiante = estudianteRepository.findById(dto.getEstudianteId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "No existe un estudiante con id: " + dto.getEstudianteId()));
+        }
+
+        Justificacion justificacion = justificacionMapper.toEntity(dto, acudiente, estudiante, null);
         justificacion.setEstado("PENDIENTE");
         justificacion.setFechaCreacion(LocalDateTime.now());
 
         Justificacion guardada = justificacionRepository.save(justificacion);
-        return justificacionMapper.toDTO(guardada);
+        return mapearConNombres(guardada);
     }
 
     @Override
@@ -56,7 +67,7 @@ public class JustificacionServiceImpl implements JustificacionService {
         List<Justificacion> lista = justificacionRepository.findByAcudienteId(acudienteId);
         List<JustificacionDto> resultado = new ArrayList<>();
         for (Justificacion j : lista) {
-            resultado.add(justificacionMapper.toDTO(j));
+            resultado.add(mapearConNombres(j));
         }
         return resultado;
     }
@@ -67,7 +78,7 @@ public class JustificacionServiceImpl implements JustificacionService {
         List<Justificacion> lista = justificacionRepository.findAll();
         List<JustificacionDto> resultado = new ArrayList<>();
         for (Justificacion j : lista) {
-            resultado.add(justificacionMapper.toDTO(j));
+            resultado.add(mapearConNombres(j));
         }
         return resultado;
     }
@@ -78,7 +89,7 @@ public class JustificacionServiceImpl implements JustificacionService {
         Justificacion justificacion = justificacionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Justificación no encontrada con id: " + id));
-        return justificacionMapper.toDTO(justificacion);
+        return mapearConNombres(justificacion);
     }
 
     @Override
@@ -109,18 +120,31 @@ public class JustificacionServiceImpl implements JustificacionService {
         justificacion.setFechaRevision(LocalDateTime.now());
 
         Justificacion actualizada = justificacionRepository.save(justificacion);
-        JustificacionDto respuesta = justificacionMapper.toDTO(actualizada);
+        return mapearConNombres(actualizada);
+    }
 
-        if (actualizada.getAcudiente() != null) {
-            String nomAcu = actualizada.getAcudiente().getNom() != null ? actualizada.getAcudiente().getNom() : "";
-            String apeAcu = actualizada.getAcudiente().getApe() != null ? actualizada.getAcudiente().getApe() : "";
-            respuesta.setNombreAcudiente((nomAcu + " " + apeAcu).trim());
+    private JustificacionDto mapearConNombres(Justificacion j) {
+        JustificacionDto dto = justificacionMapper.toDTO(j);
+
+        if (j.getAcudiente() != null) {
+            String nomAcu = j.getAcudiente().getNom() != null ? j.getAcudiente().getNom() : "";
+            String apeAcu = j.getAcudiente().getApe() != null ? j.getAcudiente().getApe() : "";
+            dto.setNombreAcudiente((nomAcu + " " + apeAcu).trim());
         }
 
-        String nomDoc = docente.getNom() != null ? docente.getNom() : "";
-        String apeDoc = docente.getApe() != null ? docente.getApe() : "";
-        respuesta.setNombreDocente((nomDoc + " " + apeDoc).trim());
+        if (j.getEstudiante() != null) {
+        Estudiantes est = j.getEstudiante();
+        String nomEst = est.getNombre() != null ? est.getNombre() : "";
+        String apeEst = est.getApellido() != null ? est.getApellido() : "";
+        dto.setNombreEstudiante((nomEst + " " + apeEst).trim());
+        }
 
-        return respuesta;
+        if (j.getDocente() != null) {
+            String nomDoc = j.getDocente().getNom() != null ? j.getDocente().getNom() : "";
+            String apeDoc = j.getDocente().getApe() != null ? j.getDocente().getApe() : "";
+            dto.setNombreDocente((nomDoc + " " + apeDoc).trim());
+        }
+
+        return dto;
     }
 }
