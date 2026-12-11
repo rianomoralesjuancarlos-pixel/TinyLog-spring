@@ -35,10 +35,8 @@ public class JustificacionDto {
     @Size(max = 30, message = "El estado no puede superar los 30 caracteres")
     private String estado;
 
-    @NotBlank(message = "la fecha de creacion es obligatoria ")
     private LocalDateTime fechaCreacion;
 
-    @NotBlank(message = "la fecha de revision es obligatoria ")
     private LocalDateTime fechaRevision;
 
     @NotNull(message = "El ID del acudiente es obligatorio")
@@ -46,6 +44,11 @@ public class JustificacionDto {
 
     @Size(max = 160, message = "El nombre del acudiente no puede superar los 160 caracteres")
     private String nombreAcudiente;
+
+    private Long estudianteId;
+
+    @Size(max = 160, message = "El nombre del estudiante no puede superar los 160 caracteres")
+    private String nombreEstudiante;
 
     private Long docenteId;
 
