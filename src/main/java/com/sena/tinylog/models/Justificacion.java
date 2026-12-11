@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 
 import com.sena.tinylog.models.usuarios.Acudiente;
 import com.sena.tinylog.models.usuarios.Docente;
+// Ajusta este import si tu entidad Estudiante está en otro paquete (ej. com.sena.tinylog.models.usuarios.Estudiante)
+import com.sena.tinylog.models.usuarios.Estudiantes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -62,4 +64,8 @@ public class Justificacion {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "acudiente_id", nullable = false)
     private Acudiente acudiente;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "estudiante_id")
+    private Estudiantes estudiante;
 }

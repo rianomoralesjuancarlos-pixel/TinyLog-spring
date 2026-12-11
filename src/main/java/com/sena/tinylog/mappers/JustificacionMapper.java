@@ -7,6 +7,7 @@ import com.sena.tinylog.dtos.JustificacionDto;
 import com.sena.tinylog.models.Justificacion;
 import com.sena.tinylog.models.usuarios.Acudiente;
 import com.sena.tinylog.models.usuarios.Docente;
+import com.sena.tinylog.models.usuarios.Estudiantes;
 
 @Mapper(componentModel = "spring")
 public interface JustificacionMapper {
@@ -20,6 +21,8 @@ public interface JustificacionMapper {
     @Mapping(source = "fechaRevision", target = "fechaRevision")
     @Mapping(source = "acudiente.id", target = "acudienteId")
     @Mapping(target = "nombreAcudiente", ignore = true)
+    @Mapping(source = "estudiante.id", target = "estudianteId")
+    @Mapping(target = "nombreEstudiante", ignore = true)
     @Mapping(source = "docente.id", target = "docenteId")
     @Mapping(target = "nombreDocente", ignore = true)
     JustificacionDto toDTO(Justificacion justificacion);
@@ -32,6 +35,12 @@ public interface JustificacionMapper {
     @Mapping(source = "dto.fechaCreacion", target = "fechaCreacion")
     @Mapping(source = "dto.fechaRevision", target = "fechaRevision")
     @Mapping(source = "acudiente", target = "acudiente")
+    @Mapping(source = "estudiante", target = "estudiante")
     @Mapping(source = "docente", target = "docente")
-    Justificacion toEntity(JustificacionDto dto, Acudiente acudiente, Docente docente);
+    Justificacion toEntity(
+            JustificacionDto dto,
+            Acudiente acudiente,
+            Estudiantes estudiante,
+            Docente docente
+    );
 }
