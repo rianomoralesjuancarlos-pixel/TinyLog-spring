@@ -29,218 +29,141 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-        // Servicio encargado de consultar usuarios y roles
-        private final DetallesUsuarioService detallesUsuarioService;
+    private final DetallesUsuarioService detallesUsuarioService;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtFilter jwtFilter;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
-        // Componente encargado de verificar las contraseñas
-        private final PasswordEncoder passwordEncoder;
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .formLogin(form -> form.disable())
+                .httpBasic(basic -> basic.disable())
+                .logout(logout -> logout.disable())
+                .requestCache(cache -> cache.disable())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(excepciones -> excepciones
+                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                        .accessDeniedHandler(jwtAccessDeniedHandler))
+                .authenticationProvider(authenticationProvider())
+                .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login", "/api/auth/login").permitAll()
 
-        // Filtro encargado de procesar los JWT
-        private final JwtFilter jwtFilter;
+                        // Registro público: SOLO acudientes.
+                        // Docentes y directivos los crea el directivo/admin (con token).
+                        .requestMatchers(HttpMethod.POST, "/api/acudientes").permitAll()
 
-        // Manejador de errores de autenticación - HTTP 401
-        private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+                        // Catálogos necesarios para completar el formulario de registro
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/ciudad",
+                                "/api/barrio"
+                        ).permitAll()
 
-        // Manejador de errores de autorización - HTTP 403
-        private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
+                        // Gestión de directivos (rector / admin)
+                        .requestMatchers("/api/directivos/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO")
 
-        // ==================================================
-        // 1. CONFIGURACIÓN DE LA CADENA DE SEGURIDAD
-        // ==================================================
+                        // Administración de usuarios
+                        .requestMatchers("/api/usuarios/**")
+                        .hasAuthority("ROLE_ADMIN")
 
-        @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http)
-                        throws Exception {
+                        // Calendario: todos los roles consultan; directivo/admin administra
+                        .requestMatchers(HttpMethod.GET, "/api/calendario/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
 
-                http
+                        // Justificaciones
+                        .requestMatchers(HttpMethod.POST, "/api/justificaciones")
+                        .hasAuthority("ROLE_ACUDIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/justificaciones/acudiente/*")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
+                        .requestMatchers(HttpMethod.PUT, "/api/justificaciones/aprobar")
+                        .hasAuthority("ROLE_DOCENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/justificaciones/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
 
-                                // Configuración de CORS
-                                .cors(cors -> cors
-                                                .configurationSource(corsConfigurationSource()))
+                        // Asistencia y reportes
+                        .requestMatchers("/api/asistencias/**", "/api/reportes/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
 
-                                // Se utilizan expresiones lambda explícitas para
-                                // evitar advertencias asociadas a referencias de métodos
-                                // durante el análisis estático de nulabilidad.
+                        // Estudiantes y registro de datos
+                        .requestMatchers(HttpMethod.GET, "/api/estudiantes/**", "/api/registro-datos/**")
+                        .hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
+                        .requestMatchers(
+                                "/api/estudiantes/**",
+                                "/api/registro-datos/**",
+                                "/api/acudientes/**",
+                                "/api/docentes/**",
+                                "/api/calendario/**"
+                        ).hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO")
 
-                                // Desactivar CSRF para autenticación Bearer
-                                .csrf(csrf -> csrf.disable())
+                        .anyRequest().denyAll())
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
-                                // Desactivar formulario de inicio de sesión
-                                .formLogin(form -> form.disable())
+        return http.build();
+    }
 
-                                // Desactivar autenticación HTTP Basic
-                                .httpBasic(basic -> basic.disable())
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(detallesUsuarioService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return provider;
+    }
 
-                                // Desactivar cierre de sesión basado en sesión HTTP
-                                .logout(logout -> logout.disable())
+    @Bean
+    public AuthenticationManager authenticationManager() {
+        return new ProviderManager(authenticationProvider());
+    }
 
-                                // Desactivar almacenamiento de solicitudes en sesión
-                                .requestCache(cache -> cache.disable())
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://localhost:8080"
+        ));
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+        ));
+        configuration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept"
+        ));
+        configuration.setExposedHeaders(List.of("WWW-Authenticate"));
+        configuration.setAllowCredentials(false);
+        configuration.setMaxAge(3600L);
 
-                                // No utilizar sesiones HTTP para la autenticación
-                                .sessionManagement(session -> session
-                                                .sessionCreationPolicy(
-                                                                SessionCreationPolicy.STATELESS))
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 
-                                // Configurar los manejadores de excepciones
-                                .exceptionHandling(excepciones -> excepciones
-
-                                                .authenticationEntryPoint(
-                                                                jwtAuthenticationEntryPoint)
-
-                                                .accessDeniedHandler(
-                                                                jwtAccessDeniedHandler))
-
-                                // Registrar el proveedor de autenticación
-                                .authenticationProvider(authenticationProvider())
-
-                                // ==========================================
-                                // REGLAS DE AUTORIZACIÓN
-                                // ==========================================
-
-                                .authorizeHttpRequests(auth -> auth
-						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-						.requestMatchers("/swagger-ui.html", "/swagger-ui/**",
-								"/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml")
-						.permitAll()
-						.requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
-
-						// Registro publico (solo para desarrollo)
-						.requestMatchers(HttpMethod.POST, "/api/acudientes", "/api/docentes", "/api/directivos")
-						.permitAll()
-
-						// Solo el administrador
-						.requestMatchers("/api/usuarios/**", "/api/directivos/**")
-						.hasAuthority("ROLE_ADMIN")
-
-						// Calendario: todos consultan, direccion administra
-						.requestMatchers(HttpMethod.GET, "/api/calendario/**")
-						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
-
-						// Justificaciones
-						.requestMatchers(HttpMethod.POST, "/api/justificaciones")
-						.hasAuthority("ROLE_ACUDIENTE")
-						.requestMatchers(HttpMethod.GET, "/api/justificaciones/acudiente/*")
-						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE", "ROLE_ACUDIENTE")
-						.requestMatchers(HttpMethod.PUT, "/api/justificaciones/aprobar")
-						.hasAuthority("ROLE_DOCENTE")
-						.requestMatchers(HttpMethod.GET, "/api/justificaciones/**")
-						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
-
-						// Asistencia y reportes
-						.requestMatchers("/api/asistencias/**", "/api/reportes/**")
-						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
-
-						// El docente solo consulta estas secciones
-						.requestMatchers(HttpMethod.GET, "/api/estudiantes/**", "/api/registro-datos/**")
-						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO", "ROLE_DOCENTE")
-
-						.requestMatchers("/api/estudiantes/**", "/api/registro-datos/**",
-								"/api/acudientes/**", "/api/docentes/**", "/api/calendario/**")
-						.hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTIVO")
-
-						.anyRequest().denyAll())
-
-				// Registrar nuestro filtro JWT
-                                .addFilterBefore(
-                                                jwtFilter,
-                                                UsernamePasswordAuthenticationFilter.class);
-
-                return http.build();
-        }
-
-        // ==================================================
-        // 2. PROVEEDOR DE AUTENTICACIÓN
-        // ==================================================
-
-        @Bean
-        public DaoAuthenticationProvider authenticationProvider() {
-
-                // Establecer el servicio encargado de consultar usuarios
-                DaoAuthenticationProvider provider = new DaoAuthenticationProvider(
-                                detallesUsuarioService);
-
-                // Establecer el mecanismo de verificación de contraseñas
-                provider.setPasswordEncoder(passwordEncoder);
-
-                return provider;
-        }
-
-        // ==================================================
-        // 3. ADMINISTRADOR DE AUTENTICACIÓN
-        // ==================================================
-
-        @Bean
-        public AuthenticationManager authenticationManager() {
-
-                return new ProviderManager(
-                                authenticationProvider());
-        }
-
-        // ==================================================
-        // 4. CONFIGURACIÓN DE CORS
-        // ==================================================
-
-        @Bean
-        public CorsConfigurationSource corsConfigurationSource() {
-
-                CorsConfiguration configuration = new CorsConfiguration();
-
-                // Orígenes autorizados para consumir nuestra API
-                configuration.setAllowedOrigins(List.of(
-                                // el frontend de react se ejecuta en el puerto 5173 y el backend en el puerto
-                                // 6031
-                                "http://localhost:5173",
-                                "http://localhost:6031"));
-
-                // Métodos HTTP permitidos
-                configuration.setAllowedMethods(List.of(
-                                "GET",
-                                "POST",
-                                "PUT",
-                                "PATCH",
-                                "DELETE",
-                                "OPTIONS"));
-
-                // Encabezados permitidos en las solicitudes
-                configuration.setAllowedHeaders(List.of(
-                                "Authorization",
-                                "Content-Type",
-                                "Accept"));
-
-                // Encabezados disponibles para el frontend
-                configuration.setExposedHeaders(List.of(
-                                "WWW-Authenticate"));
-
-                // No utilizaremos cookies para la autenticación
-                configuration.setAllowCredentials(false);
-
-                // Tiempo de almacenamiento de la respuesta preflight
-                configuration.setMaxAge(3600L);
-
-                // Aplicar la configuración a todas las rutas
-                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-
-                source.registerCorsConfiguration(
-                                "/**",
-                                configuration);
-
-                return source;
-        }
-
-        // ==================================================
-        // 5. EVITAR EL REGISTRO DUPLICADO DEL FILTRO JWT
-        // ==================================================
-
-        @Bean
-        public FilterRegistrationBean<JwtFilter> jwtFilterRegistration() {
-
-                FilterRegistrationBean<JwtFilter> registration = new FilterRegistrationBean<>(jwtFilter);
-
-                // Evitar que el contenedor Servlet registre
-                // automáticamente nuestro filtro
-                registration.setEnabled(false);
-
-                return registration;
-        }
+    @Bean
+    public FilterRegistrationBean<JwtFilter> jwtFilterRegistration() {
+        FilterRegistrationBean<JwtFilter> registration =
+                new FilterRegistrationBean<>(jwtFilter);
+        registration.setEnabled(false);
+        return registration;
+    }
 }
