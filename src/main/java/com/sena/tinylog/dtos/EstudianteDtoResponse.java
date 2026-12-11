@@ -21,4 +21,6 @@ public class EstudianteDtoResponse {
     private String salon;
     private String observaciones;
     private Long acudienteId;
+    private Long docenteId;
+    private String nombreDocente;
 }

@@ -41,4 +41,6 @@ public class EstudiantesDto {
 
     @NotNull(message = "El ID del acudiente es obligatorio")
     private Long acudienteId;
+
+    private Long docenteId;
 }

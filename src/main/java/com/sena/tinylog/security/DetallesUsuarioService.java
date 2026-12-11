@@ -54,9 +54,17 @@ public class DetallesUsuarioService implements UserDetailsService {
                                                 && asignacion.isActivo())
 
                                 // Recuperar el nombre del rol
-                                .map(asignacion -> asignacion.getRol().getNombre())
+                                .map(asignacion -> {
+                                        String nombre = asignacion.getRol().getNombre();
+                                        String rol = nombre == null ? "" : nombre.trim().toUpperCase();
+                                        if (rol.isEmpty()) {
+                                                return "";
+                                        }
+                                        return rol.startsWith("ROLE_") ? rol : "ROLE_" + rol;
+                                })
 
                                 // Eliminar roles duplicados
+                                .filter(rol -> !rol.isEmpty())
                                 .distinct()
 
                                 // Convertir a un arreglo de String

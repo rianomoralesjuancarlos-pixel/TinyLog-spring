@@ -23,6 +23,7 @@ public interface JustificacionMapper {
     @Mapping(target = "nombreAcudiente", ignore = true)
     @Mapping(source = "estudiante.id", target = "estudianteId")
     @Mapping(target = "nombreEstudiante", ignore = true)
+    @Mapping(target = "curso", ignore = true)
     @Mapping(source = "docente.id", target = "docenteId")
     @Mapping(target = "nombreDocente", ignore = true)
     JustificacionDto toDTO(Justificacion justificacion);

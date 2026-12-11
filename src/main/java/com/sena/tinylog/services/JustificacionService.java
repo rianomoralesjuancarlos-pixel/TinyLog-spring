@@ -10,6 +10,8 @@ public interface JustificacionService {
 
     List<JustificacionDto> listarPorAcudiente(Long acudienteId);
 
+    List<JustificacionDto> listarPorDocente(Long docenteId);
+
     List<JustificacionDto> listarTodas();
 
     JustificacionDto obtenerPorId(Long id);

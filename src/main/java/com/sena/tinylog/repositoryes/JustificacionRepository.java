@@ -9,4 +9,6 @@ import com.sena.tinylog.models.Justificacion;
 public interface JustificacionRepository extends JpaRepository<Justificacion, Long> {
 
     List<Justificacion> findByAcudienteId(Long acudienteId);
+
+    List<Justificacion> findByDocenteId(Long docenteId);
 }

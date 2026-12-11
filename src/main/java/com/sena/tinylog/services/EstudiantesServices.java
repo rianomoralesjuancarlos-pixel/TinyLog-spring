@@ -15,6 +15,8 @@ public interface EstudiantesServices {
 
     List<EstudianteDtoResponse> listarPorAcudiente(Long acudienteId);
 
+    List<EstudianteDtoResponse> listarPorDocente(Long docenteId);
+
     EstudianteDtoResponse actualizar(Long id, EstudiantesDto dto);
 
     void eliminar(Long id);

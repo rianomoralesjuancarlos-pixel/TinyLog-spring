@@ -84,6 +84,12 @@ public class EstudiantesController {
         return ResponseEntity.ok(estudiantesService.listarPorAcudiente(acudienteId));
     }
 
+    @GetMapping("/docente/{docenteId}")
+    public ResponseEntity<List<EstudianteDtoResponse>> listarPorDocente(
+            @Parameter(description = "ID del docente", example = "1", required = true) @PathVariable Long docenteId) {
+        return ResponseEntity.ok(estudiantesService.listarPorDocente(docenteId));
+    }
+
     @Operation(summary = "Actualizar estudiante", description = "Actualiza los datos de un estudiante existente.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Estudiante actualizado correctamente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = EstudianteDtoResponse.class))),
